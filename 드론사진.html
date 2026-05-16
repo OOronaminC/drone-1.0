@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>드론 사진</title>
+
+<style>
+
+*{
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+  font-family:Arial;
+}
+
+body{
+  background:#0f172a;
+  color:white;
+}
+
+nav{
+  background:#020617;
+  padding:20px;
+}
+
+nav ul{
+  display:flex;
+  justify-content:center;
+  gap:40px;
+  list-style:none;
+}
+
+nav a{
+  color:white;
+  text-decoration:none;
+  font-weight:bold;
+}
+
+.gallery{
+  width:90%;
+  margin:auto;
+  padding:50px 0;
+
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(300px,1fr));
+  gap:20px;
+}
+
+.gallery img{
+  width:100%;
+  height:300px;
+  object-fit:cover;
+  border-radius:15px;
+  transition:0.3s;
+}
+
+.gallery img:hover{
+  transform:scale(1.03);
+}
+
+h1{
+  text-align:center;
+  margin-top:40px;
+}
+
+</style>
+</head>
+
+<body>
+
+<nav>
+  <ul>
+    <li><a href="index.html">홈</a></li>
+    <li><a href="드론영상.html">드론영상</a></li>
+    <li><a href="드론사진.html">드론사진</a></li>
+    <li><a href="드론게임.html">드론게임</a></li>
+    <li><a href="로그인.html">로그인</a>
+  </ul>
+</nav>
+
+<h1>DRONE PHOTO</h1>
+
+<div class="gallery">
+
+  <img src="드론샷.1.JPG">
+  <img src="단체사진.JPG">
+  <img src="도촬1.JPG">
+  
+
+</div>
+
+</body>
+</html>

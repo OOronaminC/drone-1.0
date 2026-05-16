@@ -1,0 +1,934 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>드론 슈팅 게임</title>
+
+<style>
+
+*{
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+  font-family:Arial, sans-serif;
+}
+
+body{
+  background:black;
+  overflow:hidden;
+  color:white;
+}
+
+/* ===== 네비게이션 ===== */
+
+header{
+  background:#020617;
+  padding:20px;
+  text-align:center;
+  position:fixed;
+  width:100%;
+  top:0;
+  z-index:100;
+}
+
+header h1{
+  color:#38bdf8;
+  margin-bottom:15px;
+}
+
+nav{
+  display:flex;
+  justify-content:center;
+  gap:20px;
+  flex-wrap:wrap;
+}
+
+nav a{
+  text-decoration:none;
+  color:white;
+  background:#1e293b;
+  padding:10px 20px;
+  border-radius:10px;
+  transition:0.3s;
+}
+
+nav a:hover{
+  background:#38bdf8;
+  color:black;
+}
+
+/* ===== 게임 영역 ===== */
+
+#gameArea{
+  position:relative;
+  width:100vw;
+  height:100vh;
+  overflow:hidden;
+
+  background:
+  radial-gradient(circle at center,#0f172a,#000000);
+}
+
+/* ===== 별 ===== */
+
+.star{
+  position:absolute;
+  width:3px;
+  height:3px;
+  background:white;
+  border-radius:50%;
+  opacity:0.8;
+}
+
+/* ===== 플레이어 전투기 ===== */
+
+#player{
+  position:absolute;
+
+  width:60px;
+  height:75px;
+
+  bottom:25px;
+  left:50%;
+
+  transform:translateX(-50%);
+
+  image-rendering:pixelated;
+}
+
+/* 중앙 몸체 */
+
+.jet-body{
+  position:absolute;
+
+  left:24px;
+  top:12px;
+
+  width:12px;
+  height:45px;
+
+  background:#60a5fa;
+
+  box-shadow:
+  0 0 8px #38bdf8,
+  0 0 15px #38bdf8;
+}
+
+/* 기체 앞부분 */
+
+.jet-nose{
+  position:absolute;
+
+  left:18px;
+  top:0;
+
+  width:24px;
+  height:20px;
+
+  background:#dbeafe;
+
+  clip-path:polygon(
+    50% 0%,
+    100% 100%,
+    0% 100%
+  );
+
+  box-shadow:0 0 8px white;
+}
+
+/* 조종석 */
+
+.jet-cockpit{
+  position:absolute;
+
+  left:24px;
+  top:16px;
+
+  width:12px;
+  height:10px;
+
+  background:#93c5fd;
+}
+
+/* 주 날개 */
+
+.jet-wing-left{
+  position:absolute;
+
+  left:0px;
+  top:35px;
+
+  width:28px;
+  height:14px;
+
+  background:#2563eb;
+
+  clip-path:polygon(
+    100% 0%,
+    0% 50%,
+    100% 100%
+  );
+}
+
+.jet-wing-right{
+  position:absolute;
+
+  right:0px;
+  top:35px;
+
+  width:28px;
+  height:14px;
+
+  background:#2563eb;
+
+  clip-path:polygon(
+    0% 0%,
+    100% 50%,
+    0% 100%
+  );
+}
+
+/* 꼬리 날개 */
+
+.jet-tail-left{
+  position:absolute;
+
+  left:12px;
+  bottom:14px;
+
+  width:14px;
+  height:16px;
+
+  background:#1d4ed8;
+
+  clip-path:polygon(
+    100% 0%,
+    0% 100%,
+    100% 100%
+  );
+}
+
+.jet-tail-right{
+  position:absolute;
+
+  right:12px;
+  bottom:14px;
+
+  width:14px;
+  height:16px;
+
+  background:#1d4ed8;
+
+  clip-path:polygon(
+    0% 0%,
+    100% 100%,
+    0% 100%
+  );
+}
+
+/* 엔진 */
+
+.jet-engine-left{
+  position:absolute;
+
+  left:20px;
+  bottom:0;
+
+  width:8px;
+  height:14px;
+
+  background:#0ea5e9;
+}
+
+.jet-engine-right{
+  position:absolute;
+
+  right:20px;
+  bottom:0;
+
+  width:8px;
+  height:14px;
+
+  background:#0ea5e9;
+}
+
+/* 엔진 불꽃 */
+
+.fire-left{
+  position:absolute;
+
+  left:20px;
+  bottom:-10px;
+
+  width:8px;
+  height:10px;
+
+  background:orange;
+
+  animation:fire 0.2s infinite alternate;
+}
+
+.fire-right{
+  position:absolute;
+
+  right:20px;
+  bottom:-10px;
+
+  width:8px;
+  height:10px;
+
+  background:orange;
+
+  animation:fire 0.2s infinite alternate;
+}
+
+@keyframes fire{
+
+  from{
+    height:8px;
+    background:#f59e0b;
+  }
+
+  to{
+    height:14px;
+    background:#fb923c;
+  }
+
+}
+
+/* ===== 적 ===== */
+
+.enemy{
+  position:absolute;
+
+  width:50px;
+  height:50px;
+
+  background:#ef4444;
+
+  clip-path:polygon(
+    50% 0%,
+    100% 50%,
+    70% 100%,
+    30% 100%,
+    0% 50%
+  );
+
+  box-shadow:
+  0 0 10px red,
+  0 0 20px red;
+}
+
+/* ===== 총알 ===== */
+
+.bullet{
+  position:absolute;
+
+  width:6px;
+  height:20px;
+
+  background:#38bdf8;
+
+  border-radius:10px;
+
+  box-shadow:
+  0 0 10px #38bdf8,
+  0 0 20px #38bdf8;
+}
+
+/* ===== 아이템 ===== */
+
+.item{
+  position:absolute;
+
+  width:24px;
+  height:24px;
+
+  border-radius:50%;
+
+  box-shadow:
+  0 0 10px white,
+  0 0 20px white;
+}
+
+/* 초록 아이템 */
+
+.greenItem{
+  background:#22c55e;
+
+  box-shadow:
+  0 0 10px #22c55e,
+  0 0 20px #22c55e;
+}
+
+/* 노란 아이템 */
+
+.yellowItem{
+  background:#facc15;
+
+  box-shadow:
+  0 0 10px #facc15,
+  0 0 20px #facc15;
+}
+
+/* ===== HUD ===== */
+
+#hud{
+  position:fixed;
+
+  top:120px;
+  left:20px;
+
+  z-index:100;
+
+  font-size:1.2rem;
+
+  line-height:2;
+}
+
+/* ===== 게임오버 ===== */
+
+#gameOver{
+  position:absolute;
+
+  top:50%;
+  left:50%;
+
+  transform:translate(-50%,-50%);
+
+  text-align:center;
+
+  display:none;
+}
+
+#gameOver h2{
+  font-size:4rem;
+  color:#ef4444;
+  margin-bottom:20px;
+}
+
+#restartBtn{
+  padding:15px 30px;
+
+  border:none;
+  border-radius:10px;
+
+  background:#38bdf8;
+
+  font-size:1rem;
+  font-weight:bold;
+
+  cursor:pointer;
+}
+
+</style>
+
+</head>
+<body>
+
+<header>
+
+<h1>DRONE GAME</h1>
+
+<nav>
+  <a href="index.html">홈</a>
+  <a href="드론영상.html">드론영상</a>
+  <a href="드론사진.html">드론사진</a>
+  <a href="드론게임.html">드론게임</a>
+  <a href="로그인.html">로그인</a>
+</nav>
+
+</header>
+
+<div id="gameArea">
+
+  <div id="hud">
+
+    <div>
+      점수 :
+      <span id="score">0</span>
+    </div>
+
+    <div>
+      체력 :
+      <span id="hp">3</span>
+    </div>
+
+    <div>
+      총알 레벨 :
+      <span id="bulletLevel">1</span>
+    </div>
+
+    <div>
+      발사속도 :
+      <span id="speedLevel">1.0x</span>
+    </div>
+
+  </div>
+
+  <!-- 플레이어 -->
+
+  <div id="player">
+
+    <div class="jet-body"></div>
+    <div class="jet-nose"></div>
+    <div class="jet-cockpit"></div>
+    <div class="jet-wing-left"></div>
+    <div class="jet-wing-right"></div>
+    <div class="jet-tail-left"></div>
+    <div class="jet-tail-right"></div>
+    <div class="jet-engine-left"></div>
+    <div class="jet-engine-right"></div>
+    <div class="fire-left"></div>
+    <div class="fire-right"></div>
+
+  </div>
+
+  <!-- 게임오버 -->
+
+  <div id="gameOver">
+
+    <h2>GAME OVER</h2>
+
+    <button id="restartBtn" onclick="location.reload()">
+      다시 시작
+    </button>
+
+  </div>
+
+</div>
+
+<script>
+
+const gameArea = document.getElementById('gameArea');
+const player = document.getElementById('player');
+
+const scoreText = document.getElementById('score');
+const hpText = document.getElementById('hp');
+const bulletLevelText = document.getElementById('bulletLevel');
+const speedLevelText = document.getElementById('speedLevel');
+
+const gameOverScreen = document.getElementById('gameOver');
+
+let playerX = window.innerWidth / 2 - 30;
+
+let score = 0;
+let hp = 3;
+
+let enemies = [];
+
+let bulletLevel = 1;
+const maxBulletLevel = 12;
+
+/* ===== 발사속도 ===== */
+
+let fireRate = 800;
+let speedMultiplier = 1.0;
+
+let gameRunning = true;
+
+/* ===== 별 생성 ===== */
+
+for(let i=0; i<120; i++){
+
+  const star = document.createElement('div');
+
+  star.classList.add('star');
+
+  star.style.left =
+  Math.random() * window.innerWidth + 'px';
+
+  star.style.top =
+  Math.random() * window.innerHeight + 'px';
+
+  star.style.opacity = Math.random();
+
+  gameArea.appendChild(star);
+
+}
+
+/* ===== 이동 ===== */
+
+const keys = {
+
+  ArrowLeft:false,
+  ArrowRight:false
+
+};
+
+document.addEventListener('keydown',(e)=>{
+
+  keys[e.key] = true;
+
+});
+
+document.addEventListener('keyup',(e)=>{
+
+  keys[e.key] = false;
+
+});
+
+function movePlayer(){
+
+  if(!gameRunning) return;
+
+  if(keys.ArrowLeft){
+
+    playerX -= 8;
+
+  }
+
+  if(keys.ArrowRight){
+
+    playerX += 8;
+
+  }
+
+  if(playerX < 0){
+
+    playerX = 0;
+
+  }
+
+  if(playerX > window.innerWidth - 60){
+
+    playerX = window.innerWidth - 60;
+
+  }
+
+  player.style.left = playerX + 'px';
+
+  requestAnimationFrame(movePlayer);
+
+}
+
+movePlayer();
+
+/* ===== 총알 생성 ===== */
+
+function createBullet(x){
+
+  const bullet = document.createElement('div');
+
+  bullet.classList.add('bullet');
+
+  const playerRect =
+  player.getBoundingClientRect();
+
+  bullet.style.left = x + 'px';
+
+  bullet.style.top =
+  (playerRect.top + 2) + 'px';
+
+  gameArea.appendChild(bullet);
+
+  let bulletY = playerRect.top + 2;
+
+  const bulletMove = setInterval(()=>{
+
+    bulletY -= 15 * speedMultiplier;
+
+    bullet.style.top = bulletY + 'px';
+
+    enemies.forEach(enemy=>{
+
+      const bulletRect =
+      bullet.getBoundingClientRect();
+
+      const enemyRect =
+      enemy.getBoundingClientRect();
+
+      if(
+
+        bulletRect.left < enemyRect.right &&
+        bulletRect.right > enemyRect.left &&
+        bulletRect.top < enemyRect.bottom &&
+        bulletRect.bottom > enemyRect.top
+
+      ){
+
+        /* ===== 아이템 드랍 ===== */
+
+        const random = Math.random();
+
+        /* 20% 초록 */
+
+        if(random < 0.2){
+
+          dropGreenItem(
+            enemyRect.left,
+            enemyRect.top
+          );
+
+        }
+
+        /* 10% 노랑 */
+
+        else if(random < 0.3){
+
+          dropYellowItem(
+            enemyRect.left,
+            enemyRect.top
+          );
+
+        }
+
+        enemy.remove();
+        enemies = enemies.filter(e => e !== enemy);
+
+        bullet.remove();
+
+        score += 10;
+
+        scoreText.innerHTML = score;
+
+      }
+
+    });
+
+    if(bulletY < 0){
+
+      bullet.remove();
+
+      clearInterval(bulletMove);
+
+    }
+
+  },20);
+
+}
+
+/* ===== 발사 ===== */
+
+function shoot(){
+
+  if(!gameRunning) return;
+
+  const playerRect =
+  player.getBoundingClientRect();
+
+  const centerX =
+  playerRect.left + playerRect.width / 2 - 3;
+
+  for(let i=0; i<bulletLevel; i++){
+
+    let offset =
+    (i - (bulletLevel - 1) / 2) * 12;
+
+    createBullet(centerX + offset);
+
+  }
+
+}
+
+/* ===== 자동 발사 ===== */
+
+function autoShoot(){
+
+  if(!gameRunning) return;
+
+  shoot();
+
+  setTimeout(autoShoot, fireRate);
+
+}
+
+autoShoot();
+
+/* ===== 초록 아이템 ===== */
+
+function dropGreenItem(x,y){
+
+  createItem(x,y,'green');
+
+}
+
+/* ===== 노란 아이템 ===== */
+
+function dropYellowItem(x,y){
+
+  createItem(x,y,'yellow');
+
+}
+
+/* ===== 공통 아이템 ===== */
+
+function createItem(x,y,type){
+
+  const item = document.createElement('div');
+
+  item.classList.add('item');
+
+  if(type === 'green'){
+
+    item.classList.add('greenItem');
+
+  }
+
+  else{
+
+    item.classList.add('yellowItem');
+
+  }
+
+  item.style.left = x + 'px';
+
+  item.style.top = y + 'px';
+
+  gameArea.appendChild(item);
+
+  let itemY = y;
+
+  const itemMove = setInterval(()=>{
+
+    itemY += 4;
+
+    item.style.top = itemY + 'px';
+
+    const itemRect =
+    item.getBoundingClientRect();
+
+    const playerRect =
+    player.getBoundingClientRect();
+
+    if(
+
+      itemRect.left < playerRect.right &&
+      itemRect.right > playerRect.left &&
+      itemRect.top < playerRect.bottom &&
+      itemRect.bottom > playerRect.top
+
+    ){
+
+      /* ===== 초록 아이템 ===== */
+
+      if(type === 'green'){
+
+        if(bulletLevel < maxBulletLevel){
+
+          bulletLevel++;
+
+        }
+
+        bulletLevelText.innerHTML =
+        bulletLevel;
+
+      }
+
+      /* ===== 노란 아이템 ===== */
+
+      else{
+
+        speedMultiplier *= 1.1;
+
+        fireRate /= 1.1;
+
+        speedLevelText.innerHTML =
+        speedMultiplier.toFixed(1) + 'x';
+
+      }
+
+      item.remove();
+
+      clearInterval(itemMove);
+
+    }
+
+    if(itemY > window.innerHeight){
+
+      item.remove();
+
+      clearInterval(itemMove);
+
+    }
+
+  },20);
+
+}
+
+/* ===== 적 ===== */
+
+function createEnemy(){
+
+  if(!gameRunning) return;
+
+  const enemy = document.createElement('div');
+
+  enemy.classList.add('enemy');
+
+  enemy.style.left =
+  Math.random() * (window.innerWidth - 50) + 'px';
+
+  enemy.style.top = '-60px';
+
+  gameArea.appendChild(enemy);
+
+  enemies.push(enemy);
+
+  let enemyY = -60;
+
+  const enemyMove = setInterval(()=>{
+
+    enemyY += 5;
+
+    enemy.style.top = enemyY + 'px';
+
+    const enemyRect =
+    enemy.getBoundingClientRect();
+
+    const playerRect =
+    player.getBoundingClientRect();
+
+    if(
+
+      enemyRect.left < playerRect.right &&
+      enemyRect.right > playerRect.left &&
+      enemyRect.top < playerRect.bottom &&
+      enemyRect.bottom > playerRect.top
+
+    ){
+
+      enemy.remove();
+
+      hp--;
+
+      hpText.innerHTML = hp;
+
+      if(hp <= 0){
+
+        gameOver();
+
+      }
+
+    }
+
+    if(enemyY > window.innerHeight){
+
+      enemy.remove();
+      enemies = enemies.filter(e => e !== enemy);
+
+      clearInterval(enemyMove);
+
+    }
+
+  },30);
+
+}
+
+setInterval(createEnemy,1000);
+
+/* ===== 게임오버 ===== */
+
+function gameOver(){
+
+  gameRunning = false;
+
+  gameOverScreen.style.display = 'block';
+
+}
+
+</script>
+
+</body>
+</html>
