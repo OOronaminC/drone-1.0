@@ -465,6 +465,18 @@ nav a:hover{
       <span id="speedLevel">1.0x</span>
     </div>
 
+    <div id="playTimeBox"
+style="
+position:fixed;
+top:120px;
+right:20px;
+font-size:1.2rem;
+z-index:100;
+">
+  플레이타임 :
+  <span id="playTime">00분00초</span>
+</div>
+
   </div>
 
   <!-- 플레이어 -->
@@ -484,6 +496,34 @@ nav a:hover{
     <div class="fire-right"></div>
 
   </div>
+
+  <!-- 일시정지 -->
+
+<div id="pauseScreen"
+style="
+position:absolute;
+top:50%;
+left:50%;
+transform:translate(-50%,-50%);
+text-align:center;
+display:none;
+z-index:200;
+">
+
+  <h2 style="
+  font-size:4rem;
+  color:#38bdf8;
+  margin-bottom:20px;
+  ">
+    PAUSE
+  </h2>
+
+  <p style="font-size:1.2rem;">
+    M 키를 눌러 계속하기
+  </p>
+
+</div>
+
 
   <!-- 게임오버 -->
 
@@ -511,6 +551,9 @@ const speedLevelText = document.getElementById('speedLevel');
 
 const gameOverScreen = document.getElementById('gameOver');
 
+const pauseScreen =
+document.getElementById('pauseScreen');
+
 let playerX = window.innerWidth / 2 - 30;
 
 let score = 0;
@@ -527,6 +570,12 @@ let fireRate = 800;
 let speedMultiplier = 1.0;
 
 let gameRunning = true;
+
+let isPaused = false;
+
+/* ===== 플레이타임 ===== */
+
+let playSeconds = 0;
 
 /* ===== 별 생성 ===== */
 
@@ -571,7 +620,7 @@ document.addEventListener('keyup',(e)=>{
 
 function movePlayer(){
 
-  if(!gameRunning) return;
+  if(!gameRunning || isPaused) return;
 
   if(keys.ArrowLeft){
 
@@ -605,6 +654,76 @@ function movePlayer(){
 
 movePlayer();
 
+/* ===== 일시정지 ===== */
+
+function togglePause(){
+
+  if(!gameRunning) return;
+
+  isPaused = !isPaused;
+
+  if(isPaused){
+
+    pauseScreen.style.display = 'block';
+
+  }
+
+  else{
+
+    pauseScreen.style.display = 'none';
+
+  }
+
+}
+
+/* ===== M 키 ===== */
+
+document.addEventListener('keydown',(e)=>{
+
+  if(e.key === 'm' || e.key === 'M'){
+
+    togglePause();
+
+  }
+
+});
+
+/* ===== 창 벗어나면 자동 정지 ===== */
+
+window.addEventListener('blur',()=>{
+
+  if(!isPaused && gameRunning){
+
+    togglePause();
+
+  }
+
+});
+
+/* ===== 플레이타임 ===== */
+
+const playTimeText =
+document.getElementById('playTime');
+
+setInterval(()=>{
+
+  if(!gameRunning) return;
+
+  playSeconds++;
+
+  let minutes =
+  String(Math.floor(playSeconds / 60))
+  .padStart(2,'0');
+
+  let seconds =
+  String(playSeconds % 60)
+  .padStart(2,'0');
+
+  playTimeText.innerHTML =
+  `${minutes}분${seconds}초`;
+
+},1000);
+
 /* ===== 총알 생성 ===== */
 
 function createBullet(x){
@@ -626,6 +745,8 @@ function createBullet(x){
   let bulletY = playerRect.top + 2;
 
   const bulletMove = setInterval(()=>{
+
+    if(isPaused) return;
 
     bulletY -= 15 * speedMultiplier;
 
@@ -703,7 +824,7 @@ function createBullet(x){
 
 function shoot(){
 
-  if(!gameRunning) return;
+  if(!gameRunning || isPaused) return;
 
   const playerRect =
   player.getBoundingClientRect();
@@ -782,6 +903,8 @@ function createItem(x,y,type){
 
   const itemMove = setInterval(()=>{
 
+    if(isPaused) return;
+
     itemY += 4;
 
     item.style.top = itemY + 'px';
@@ -851,7 +974,7 @@ function createItem(x,y,type){
 
 function createEnemy(){
 
-  if(!gameRunning) return;
+  if(!gameRunning || isPaused) return;
 
   const enemy = document.createElement('div');
 
@@ -869,6 +992,8 @@ function createEnemy(){
   let enemyY = -60;
 
   const enemyMove = setInterval(()=>{
+
+    if(isPaused) return;
 
     enemyY += 5;
 
